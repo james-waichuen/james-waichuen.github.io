@@ -40,15 +40,23 @@
     window.addEventListener('message', function (ev) {
       if (!ev.data || ev.data.type !== 'REQUEST_DEVICE_INFO' || !ev.source) return;
       if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(ev.origin || '')) return;
+      var ua = navigator.userAgent || '';
+      // The model written in the browser's user agent (Samsung Internet: "SAMSUNG SM-A356E"); Chrome writes "K" instead.
+      var fromUa = function () {
+        var m = /Android [\d.]+;\s*(?:SAMSUNG\s+)?([^;)]+?)(?:\s+Build\/[^;)]*)?[;)]/i.exec(ua);
+        var s = m ? m[1].trim() : '';
+        return (s === 'K' || /^(wv|Linux|U)$/i.test(s)) ? '' : s;
+      };
+      var browser = (/SamsungBrowser\/[\d.]+/.exec(ua) || /EdgA\/[\d.]+/.exec(ua) || /OPR\/[\d.]+/.exec(ua) || /Firefox\/[\d.]+/.exec(ua) ||
+                     (/; wv\)/.test(ua) ? ['Android WebView'] : null) || /Chrome\/[\d.]+/.exec(ua) || [''])[0];
       var reply = function (model, version) {
-        try { ev.source.postMessage({ type: 'DEVICE_INFO', model: model || '', androidVersion: version || '' }, ev.origin); } catch (e) {}
+        try { ev.source.postMessage({ type: 'DEVICE_INFO', model: model || fromUa(), androidVersion: version || '', browser: browser }, ev.origin); } catch (e) {}
       };
       var uad = navigator.userAgentData;
       if (uad && uad.getHighEntropyValues) {
         uad.getHighEntropyValues(['model', 'platformVersion']).then(function (v) { reply(v.model, v.platformVersion); }, function () { reply('', ''); });
       } else {
-        var m = /Android [\d.]+;\s*([^;)]+?)(?:\s+Build\/[^;)]*)?[;)]/i.exec(navigator.userAgent || '');
-        reply(m && m[1].trim() !== 'K' ? m[1].trim() : '', '');
+        reply('', '');
       }
     });
   </script>
