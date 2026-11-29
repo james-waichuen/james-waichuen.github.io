@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "my.innopest.portal",
+        "sha256_cert_fingerprints": ["33:55:D9:1C:6E:43:9F:1D:E2:E7:B3:34:B4:7B:B2:2D:2E:D5:D7:B4:52:EF:F8:60:4D:19:30:AF:1B:1F:AF:41"]
+      }
+    }]
