@@ -35,6 +35,22 @@
       }
       document.getElementById('portal').src = PORTAL + (isApp ? '?app=android' : '');
     })();
+    // Digital Asset's Register This Phone asks for the phone model. Chrome only tells it to the top page (this one),
+    // not to the portal's frames, so this page answers. Only Google's portal frames are answered.
+    window.addEventListener('message', function (ev) {
+      if (!ev.data || ev.data.type !== 'REQUEST_DEVICE_INFO' || !ev.source) return;
+      if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|script\.google\.com)$/.test(ev.origin || '')) return;
+      var reply = function (model, version) {
+        try { ev.source.postMessage({ type: 'DEVICE_INFO', model: model || '', androidVersion: version || '' }, ev.origin); } catch (e) {}
+      };
+      var uad = navigator.userAgentData;
+      if (uad && uad.getHighEntropyValues) {
+        uad.getHighEntropyValues(['model', 'platformVersion']).then(function (v) { reply(v.model, v.platformVersion); }, function () { reply('', ''); });
+      } else {
+        var m = /Android [\d.]+;\s*([^;)]+?)(?:\s+Build\/[^;)]*)?[;)]/i.exec(navigator.userAgent || '');
+        reply(m && m[1].trim() !== 'K' ? m[1].trim() : '', '');
+      }
+    });
   </script>
   <div id="offline">
     <strong>No internet connection</strong>
