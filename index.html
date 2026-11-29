@@ -49,8 +49,10 @@
       };
       var browser = (/SamsungBrowser\/[\d.]+/.exec(ua) || /EdgA\/[\d.]+/.exec(ua) || /OPR\/[\d.]+/.exec(ua) || /Firefox\/[\d.]+/.exec(ua) ||
                      (/; wv\)/.test(ua) ? ['Android WebView'] : null) || /Chrome\/[\d.]+/.exec(ua) || [''])[0];
+      // deviceMemory: the browser's memory class (rounded down, at most 8); only shown as a hint.
       var reply = function (model, version) {
-        try { ev.source.postMessage({ type: 'DEVICE_INFO', model: model || fromUa(), androidVersion: version || '', browser: browser }, ev.origin); } catch (e) {}
+        try { ev.source.postMessage({ type: 'DEVICE_INFO', model: model || fromUa(), androidVersion: version || '', browser: browser,
+          deviceMemory: navigator.deviceMemory || 0 }, ev.origin); } catch (e) {}
       };
       var uad = navigator.userAgentData;
       if (uad && uad.getHighEntropyValues) {
