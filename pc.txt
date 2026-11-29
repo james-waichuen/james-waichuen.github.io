@@ -1,0 +1,42 @@
+# Workspace Portal: Register This Computer.
+# Run in Windows PowerShell with:  irm james-waichuen.github.io/pc.txt | iex
+# It reads this computer's maker, model, serial number, processor, RAM and drive size, asks for the 6-digit code
+# shown in the portal (Digital Asset, Register My Device) and sends the details there. Nothing else is read or changed.
+& {
+  $app = 'https://script.google.com/macros/s/AKfycbyYKpU3VCea-PZ_RqOhCDY819mzCpm6u_USL8amhC_7Huu8NCbf6FAjRU9GW7_nyd0l/exec'
+  Write-Host ''
+  Write-Host 'Workspace Portal - Register This Computer' -ForegroundColor Cyan
+  try {
+    $c = Get-CimInstance Win32_ComputerSystem
+    $v = (Get-CimInstance Win32_ComputerSystemProduct).Version
+    $b = Get-CimInstance Win32_BIOS
+    $p = @(Get-CimInstance Win32_Processor)[0]
+    $d = (Get-CimInstance Win32_DiskDrive | Where-Object { $_.InterfaceType -ne 'USB' -and $_.MediaType -notmatch 'Removable|External' } | Measure-Object Size -Sum).Sum
+    $m = (Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum
+    $mo = if ($c.Manufacturer -match 'lenovo' -and $v) { $v } else { $c.Model }
+  } catch {
+    Write-Host ('Could not read this computer''s details: ' + $_.Exception.Message) -ForegroundColor Red
+    Write-Host 'Type the details in the portal instead (Settings, System, About).'
+    return
+  }
+  $line = "DEVICE|$($c.Manufacturer)|$mo|$($b.SerialNumber)|$($p.Name)|$([math]::Round($m/1GB))|$([math]::Round($d/1e9))"
+  Write-Host ("Found: $($c.Manufacturer) $mo, serial $($b.SerialNumber), $([math]::Round($m/1GB))GB RAM, $([math]::Round($d/1e9))GB storage")
+  Write-Host ''
+  $code = ((Read-Host 'Type the 6-digit code shown in the portal, then press Enter') -replace '\D', '')
+  if ($code.Length -ne 6) {
+    Write-Host 'That is not a 6-digit code. Run the command again.' -ForegroundColor Red
+    return
+  }
+  try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $r = Invoke-RestMethod -Uri $app -Method Post -Body @{ t = $code; d = $line }
+    if ("$r" -match '^OK') {
+      Write-Host 'Sent. Go back to the portal: the details fill in by themselves. You can close this window.' -ForegroundColor Green
+    } else {
+      Write-Host "$r" -ForegroundColor Red
+    }
+  } catch {
+    Write-Host ('Could not send: ' + $_.Exception.Message) -ForegroundColor Red
+    Write-Host 'Type the details in the portal instead.'
+  }
+}

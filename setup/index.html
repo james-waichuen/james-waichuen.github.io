@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Phone Setup</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #f6f7f9; --card: #ffffff; --line: #e6e8ec; --text: #1a1d23; --muted: #5b6270; --accent: #0056b3; --ok: #28a745; }
+    * { box-sizing: border-box; touch-action: manipulation; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.5; }
+    main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { font-size: 1.3rem; margin: 4px 0 4px; display: flex; align-items: center; gap: 10px; }
+    h1::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); flex: 0 0 10px; }
+    .sub { color: var(--muted); margin: 0 0 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .step { font-size: 0.78rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    h2 { font-size: 1.05rem; margin: 0 0 6px; }
+    p, ol { margin: 0 0 10px; color: var(--muted); }
+    ol { padding-left: 20px; }
+    a.btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 10px 14px; border-radius: 10px;
+            text-decoration: none; font-weight: 600; border: 1px solid var(--line); color: var(--text); background: #ffffff; margin-top: 8px; }
+    a.btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; justify-content: center; }
+    a.btn span { font-weight: 500; font-size: 0.85rem; color: var(--accent); }
+    a.btn.done span { color: var(--ok); }
+    .note { font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Phone Setup</h1>
+    <p class="sub">Install the apps this company phone needs. Android only.</p>
+
+    <section class="card">
+      <div class="step">Step 1</div>
+      <h2>Workspace Portal app</h2>
+      <a class="btn primary" href="../download/workspace-portal.apk" download>Download Workspace Portal</a>
+      <ol class="note" style="margin-top: 12px;">
+        <li>If Chrome warns about the file, tap Download anyway.</li>
+        <li>Open the downloaded file. If asked, allow installs from this source, then go back.</li>
+        <li>Tap Install. If Play Protect warns, tap More details, then Install anyway.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="step">Step 2</div>
+      <h2>Apps from the Play Store</h2>
+      <p class="note">Tap each one, then tap Install in the Play Store and come back here. Skip any that are already installed.</p>
+      <div id="apps"></div>
+    </section>
+
+    <section class="card">
+      <div class="step">Step 3</div>
+      <h2>Sign in and register the phone</h2>
+      <p class="note">Open Workspace Portal from the home screen and sign in. Then open Digital Asset and press Register My Device.</p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var APPS = [
+        ['Thunderbird', 'net.thunderbird.android'],
+        ['WhatsApp Business', 'com.whatsapp.w4b'],
+        ['Info-Tech', 'com.infotech.mobileattendancenew']
+      ];
+      var box = document.getElementById('apps');
+      APPS.forEach(function (a) {
+        var link = document.createElement('a');
+        link.className = 'btn';
+        link.href = 'https://play.google.com/store/apps/details?id=' + a[1];
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.appendChild(document.createTextNode(a[0]));
+        var s = document.createElement('span');
+        s.textContent = 'Install';
+        link.appendChild(s);
+        link.addEventListener('click', function () { link.classList.add('done'); s.textContent = 'Opened'; });
+        box.appendChild(link);
+      });
+    })();
+  </script>
+</body>
+</html>
