@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Workspace Portal</title>
+  <meta name="description" content="Innopest Workspace Portal">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #f6f7f9; font-family: Inter, 'Segoe UI', sans-serif; }
+    #portal { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    #offline { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 16px; text-align: center; color: #333333; }
+    #offline button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #0056b3; color: #ffffff; font: inherit; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <!-- The Master portal (Google Apps Script web app) shown full screen. -->
+  <iframe id="portal" title="Workspace Portal"
+    src="https://script.google.com/macros/s/AKfycbxxb_Yz2ekiOclX9H6FLIsr6x2YLvqKPjG_ljuveiNDt3eL-CgqTBeoWIU-wsA3pxyHzQ/exec"
+    allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation"></iframe>
+  <div id="offline">
+    <strong>No internet connection</strong>
+    <div>The portal needs the internet. Connect and try again.</div>
+    <button type="button" onclick="location.reload()">Try Again</button>
+  </div>
+  <script>
+    function showOffline(off) {
+      document.getElementById('offline').style.display = off ? 'flex' : 'none';
+      document.getElementById('portal').style.display = off ? 'none' : 'block';
+    }
+    if (!navigator.onLine) showOffline(true);
+    window.addEventListener('offline', function () { showOffline(true); });
+    window.addEventListener('online', function () { location.reload(); });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    }
+  </script>
+</body>
+</html>
