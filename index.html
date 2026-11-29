@@ -51,8 +51,11 @@
                      (/; wv\)/.test(ua) ? ['Android WebView'] : null) || /Chrome\/[\d.]+/.exec(ua) || [''])[0];
       // deviceMemory: the browser's memory class (rounded down, at most 8); only shown as a hint.
       var reply = function (model, version) {
+        // app: running as the installed app (PWA or APK), not as a page in a browser tab
+        var app = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        try { app = app || localStorage.getItem('portal_android_app') === '1'; } catch (e) {}
         try { ev.source.postMessage({ type: 'DEVICE_INFO', model: model || fromUa(), androidVersion: version || '', browser: browser,
-          deviceMemory: navigator.deviceMemory || 0 }, ev.origin); } catch (e) {}
+          deviceMemory: navigator.deviceMemory || 0, app: app }, ev.origin); } catch (e) {}
       };
       var uad = navigator.userAgentData;
       if (uad && uad.getHighEntropyValues) {
