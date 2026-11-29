@@ -19,8 +19,23 @@
 <body>
   <!-- The Master portal (Google Apps Script web app) shown full screen. -->
   <iframe id="portal" title="Workspace Portal"
-    src="https://script.google.com/macros/s/AKfycbxxb_Yz2ekiOclX9H6FLIsr6x2YLvqKPjG_ljuveiNDt3eL-CgqTBeoWIU-wsA3pxyHzQ/exec"
     allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation"></iframe>
+  <script>
+    // Inside the installed Android app the portal is told so (app=android): it then keeps the person signed in
+    // with no idle sign-out. The answer is remembered because the app's referrer is only there on its first page.
+    (function () {
+      var PORTAL = 'https://script.google.com/macros/s/AKfycbxxb_Yz2ekiOclX9H6FLIsr6x2YLvqKPjG_ljuveiNDt3eL-CgqTBeoWIU-wsA3pxyHzQ/exec';
+      var isApp = false;
+      try { isApp = localStorage.getItem('portal_android_app') === '1'; } catch (e) {}
+      var fromApk = /^android-app:\/\//.test(document.referrer || '');
+      var standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+      if (fromApk || (standalone && /Android/i.test(navigator.userAgent))) {
+        isApp = true;
+        try { localStorage.setItem('portal_android_app', '1'); } catch (e) {}
+      }
+      document.getElementById('portal').src = PORTAL + (isApp ? '?app=android' : '');
+    })();
+  </script>
   <div id="offline">
     <strong>No internet connection</strong>
     <div>The portal needs the internet. Connect and try again.</div>

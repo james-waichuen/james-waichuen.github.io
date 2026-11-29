@@ -1,7 +1,7 @@
 // Service worker for the Workspace Portal wrapper. It keeps only this small wrapper page, its manifest and icons on the
 // phone, so the app opens instantly and shows a "No internet connection" message when offline. The portal itself
 // (script.google.com) is never cached: it always loads live, so data is never out of date.
-const CACHE = 'portal-shell-v1';
+const CACHE = 'portal-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', function (event) {
@@ -17,6 +17,7 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return; // the portal goes straight to Google
+  if (url.pathname.indexOf('/download/') === 0) return; // the Android app file is never kept in the cache
   // Network first (so a new wrapper version is picked up), the saved copy when offline.
   event.respondWith(
     fetch(event.request).then(function (res) {
