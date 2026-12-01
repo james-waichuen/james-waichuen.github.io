@@ -1,7 +1,7 @@
 # Workspace Portal: Register This Computer.
 # Run in Windows PowerShell with:  irm james-waichuen.github.io/pc.txt | iex
 # It reads this computer's maker, model, serial number, processor, RAM and drive size, asks for the 6-digit code
-# shown in the portal (Digital Asset, Register My Device) and sends the details there. Nothing else is read or changed.
+# shown in the portal (Digital Device, Register My Device) and sends the details there. Nothing else is read or changed.
 & {
   $app = 'https://script.google.com/macros/s/AKfycbyYKpU3VCea-PZ_RqOhCDY819mzCpm6u_USL8amhC_7Huu8NCbf6FAjRU9GW7_nyd0l/exec'
   Write-Host ''

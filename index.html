@@ -35,7 +35,7 @@
       }
       document.getElementById('portal').src = PORTAL + (isApp ? '?app=android' : '');
     })();
-    // Digital Asset's Register This Phone asks for the phone model. Chrome only tells it to the top page (this one),
+    // Digital Device's Register This Phone asks for the phone model. Chrome only tells it to the top page (this one),
     // not to the portal's frames, so this page answers. Only Google's portal frames are answered.
     window.addEventListener('message', function (ev) {
       if (!ev.data || ev.data.type !== 'REQUEST_DEVICE_INFO' || !ev.source) return;
